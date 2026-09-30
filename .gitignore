@@ -1,0 +1,6 @@
+*.o
+*.so
+test
+test_threads
+.DS_Store
+.vscode/
