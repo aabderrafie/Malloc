@@ -1,5 +1,5 @@
 CC = cc
-CFLAGS = -Wall -Wextra -Werror -fPIC -Iincludes -pthread
+CFLAGS = -Wall -Wextra -Werror -fPIC -I. -pthread
 
 ifeq ($(HOSTTYPE),)
 HOSTTYPE := $(shell uname -m)_$(shell uname -s)
