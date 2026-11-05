@@ -1,19 +1,16 @@
 #include "includes/malloc.h"
+#include <stdio.h>
+#include <unistd.h>
 
 int main(void)
 {
-    char *p;
+    void *p;
 
-    p = malloc(6);
+    p = malloc(1024 * 1024);
 
-    p[0] = 'H';
-    p[1] = 'e';
-    p[2] = 'l';
-    p[3] = 'l';
-    p[4] = 'o';
-    p[5] = '\0';
+    printf("malloc returned: %p\n", p);
 
-    show_alloc_mem_ex();
+    sleep(30);
 
     free(p);
     return (0);
