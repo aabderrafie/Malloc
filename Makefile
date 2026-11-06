@@ -17,9 +17,9 @@ $(NAME): $(obj)
 	$(CC) -shared -pthread -o $(NAME) $(obj)
 	ln -sf $(NAME) $(LINK)
 
-%.o: %.c
+%.o: %.c includes/malloc.h
 	$(CC) $(CFLAGS) -c $< -o $@
-
+	
 clean:
 	rm -f $(obj)
 

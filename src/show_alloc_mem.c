@@ -1,7 +1,4 @@
-
 #include "includes/malloc.h"
-#include <stdint.h>
-#include <unistd.h>
 
 void print_zone_type(t_zone_type type, int fd)
 {
@@ -13,7 +10,6 @@ void print_zone_type(t_zone_type type, int fd)
         putstr_fd("LARGE : ", fd);
 }
 
-
 static size_t print_zone(t_zone *zone)
 {
     t_block *block;
@@ -22,7 +18,7 @@ static size_t print_zone(t_zone *zone)
     size_t  total;
 
     print_zone_type(zone->type, 1);
-    putaddr_fd((void *)zone, 1);
+    putaddr_fd(zone, 1);
     putstr_fd("\n", 1);
 
     total = 0;
@@ -51,59 +47,51 @@ static size_t print_zone(t_zone *zone)
     return (total);
 }
 
-static t_zone *find_next_zone(uintptr_t after, int first)
+static t_zone *find_next_zone(uintptr_t last)
 {
-    t_zone      *zone;
-    t_zone      *best;
-    uintptr_t   address;
-    uintptr_t   best_address;
+    t_zone    *zone;
+    t_zone    *next_zone;
+    uintptr_t address;
 
     zone = g_allocator.zones;
-    best = NULL;
-    best_address = 0;
+    next_zone = NULL;
 
     while (zone)
     {
         address = (uintptr_t)zone;
 
-        if ((first || address > after)
-            && (!best || address < best_address))
+        if (address > last)
         {
-            best = zone;
-            best_address = address;
+            if (!next_zone || address < (uintptr_t)next_zone)
+                next_zone = zone;
         }
 
         zone = zone->next;
     }
 
-    return (best);
+    return (next_zone);
 }
-
 
 void show_alloc_mem(void)
 {
-    t_zone      *zone;
-    size_t      total;
-    uintptr_t   last_address;
-    int         first;
+    t_zone    *zone;
+    size_t    total;
+    uintptr_t last_address;
 
     pthread_mutex_lock(&g_malloc_mutex);
 
     total = 0;
     last_address = 0;
-    first = 1;
 
     while (1)
     {
-        zone = find_next_zone(last_address, first);
+        zone = find_next_zone(last_address);
 
         if (!zone)
             break;
 
         total += print_zone(zone);
-
         last_address = (uintptr_t)zone;
-        first = 0;
     }
 
     putstr_fd("Total : ", 1);

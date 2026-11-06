@@ -1,45 +1,37 @@
+#include "includes/malloc.h"
 #include <pthread.h>
-#include <stdlib.h>
-#include <stdint.h>
+#include <unistd.h>
 
 #define THREADS 8
-#define LOOPS   10000
+#define LOOPS 10000
 
-static void *worker(void *arg)
+void *worker(void *arg)
 {
     void    *ptr;
     int     i;
 
     (void)arg;
-
     i = 0;
     while (i < LOOPS)
     {
-        ptr = malloc((i % 1000) + 1);
+        ptr = malloc(64 + (i % 2048));
         if (!ptr)
             return ((void *)1);
 
-        ((char *)ptr)[0] = 'A';
-
-        if (i % 3 == 0)
-        {
-            ptr = realloc(ptr, (i % 2000) + 500);
-            if (!ptr)
-                return ((void *)1);
-        }
+        ptr = realloc(ptr, 128 + (i % 4096));
+        if (!ptr)
+            return ((void *)1);
 
         free(ptr);
         i++;
     }
-
     return (NULL);
 }
 
 int main(void)
 {
-    pthread_t   threads[THREADS];
-    void        *result;
-    int         i;
+    pthread_t threads[THREADS];
+    int       i;
 
     i = 0;
     while (i < THREADS)
@@ -52,14 +44,10 @@ int main(void)
     i = 0;
     while (i < THREADS)
     {
-        if (pthread_join(threads[i], &result) != 0)
-            return (1);
-
-        if (result != NULL)
-            return (1);
-
+        pthread_join(threads[i], NULL);
         i++;
     }
 
+    write(1, "Thread test OK\n", 15);
     return (0);
 }

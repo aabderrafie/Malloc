@@ -1,28 +1,20 @@
 #include "includes/malloc.h"
 
-void ll(){
-    atex
-}
 int main(void)
 {
     void *a;
     void *b;
     void *c;
 
-    a = malloc(50);
-    b = malloc(60);
+    a = malloc(64);
+    b = malloc(1024);
+    c = malloc(8192);
 
     show_alloc_mem();
 
     free(a);
-
-    c = malloc(10);
-
-    show_alloc_mem();
-
     free(b);
     free(c);
 
-    //system()
     return (0);
 }
