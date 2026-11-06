@@ -2,8 +2,8 @@
 
 set -e
 
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-TEST_DIR="$ROOT/tests/grade"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+TEST_DIR="$ROOT/tests"
 
 cd "$ROOT"
 
